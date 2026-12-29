@@ -1,0 +1,61 @@
+name: Build and Publish Windows Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        required: false
+        default: "v1.0.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install NSIS, zip, and PE resource editor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nsis zip unzip
+          mkdir -p /tmp/pe-patch
+          npm --prefix /tmp/pe-patch install --silent resedit
+
+      - name: Build Windows Setup.exe and Portable.zip
+        run: |
+          chmod +x scripts/build_windows.sh
+          bash scripts/build_windows.sh
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          if [[ "$TAG" != v* ]]; then
+            TAG="v1.0.0"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" --clobber \
+              dist/Rabota-na-Dunae-Setup-v1.0.0.exe \
+              dist/Rabota-na-Dunae-v1.0.0-Windows-Portable.zip \
+              dist/Rabota-na-Dunae-v1.0.0-Source.zip
+          else
+            gh release create "$TAG" \
+              --title "Работа на Дунае ${TAG} (Windows Setup + Portable)" \
+              --notes-file .github/release-notes-v1.md \
+              dist/Rabota-na-Dunae-Setup-v1.0.0.exe \
+              dist/Rabota-na-Dunae-v1.0.0-Windows-Portable.zip \
+              dist/Rabota-na-Dunae-v1.0.0-Source.zip
+          fi
