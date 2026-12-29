@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Работа на Дунае — Универсальный справочник, учебники и библиотека экипажа</title>
+  <meta name="description" content="Универсальная настольная система для судоводителя, механика и матроса на реке Дунай: 16 официальных документов ДК и ЕЭК ООН, порты, шлюзы, мосты, двигатели, узлы, учебники и 5-язычный словарь." />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="day">
+  <div class="app-shell">
+    <!-- Боковая навигация -->
+    <aside class="sidebar" aria-label="Главное меню">
+      <div class="brand-box">
+        <img src="assets/icon.svg" alt="Работа на Дунае" class="brand-logo" />
+        <div>
+          <div class="brand-title">Работа на Дунае</div>
+          <div class="brand-sub">Энциклопедия и служба экипажа</div>
+        </div>
+      </div>
+
+      <div class="vessel-quick-box" id="btn-open-vessel-modal" title="Настроить параметры судна">
+        <div class="vessel-quick-label">⚓ Активный профиль судна</div>
+        <div class="vessel-quick-name" id="sidebar-vessel-name">Сухогруз 110 × 11,40 м</div>
+        <div class="vessel-quick-dims" id="sidebar-vessel-dims">110×11,4 м · T 2,50 м · H 6,20 м</div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="home" id="nav-home">
+          <span class="nav-icon">🌊</span><span>Главная и Обзор Дуная</span>
+        </button>
+        <button class="nav-btn" data-view="navigator" id="nav-navigator">
+          <span class="nav-icon">🧭</span><span>Судоводителю (Мостик)</span>
+        </button>
+        <button class="nav-btn" data-view="engineer" id="nav-engineer">
+          <span class="nav-icon">⚙️</span><span>Механику (Машина)</span>
+        </button>
+        <button class="nav-btn" data-view="deckhand" id="nav-deckhand">
+          <span class="nav-icon">🪢</span><span>Матросу и Боцману</span>
+        </button>
+        <button class="nav-btn" data-view="ports" id="nav-ports">
+          <span class="nav-icon">⚓</span><span>Порты, Стоянки и Верфи</span>
+        </button>
+        <button class="nav-btn" data-view="library" id="nav-library">
+          <span class="nav-icon">📚</span><span>Документы, Учебники, Словарь</span>
+        </button>
+        <button class="nav-btn" data-view="channels" id="nav-channels">
+          <span class="nav-icon">📡</span><span>Инфо-каналы и Карьера</span>
+        </button>
+        <button class="nav-btn" data-view="gallery" id="nav-gallery">
+          <span class="nav-icon">📷</span><span>Пейзажи Дуная и О программе</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-actions">
+          <button class="sidebar-mini-btn" id="btn-toggle-theme" title="Переключить дневную / ночную рубку">🌙 Ночная рубка</button>
+          <button class="sidebar-mini-btn" id="btn-vessel-settings">⚓ Судно</button>
+        </div>
+        <div id="desktop-mode-indicator">Режим: Автономная база v1.0.0</div>
+        <div>Разработчики: <strong>Константин</strong> &amp; <strong>Antigravity</strong></div>
+      </div>
+    </aside>
+
+    <!-- Рабочая область -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-title-wrap">
+          <div class="topbar-title" id="topbar-view-title">Главная · Работа на Дунае</div>
+          <div class="topbar-sub" id="topbar-view-sub">Кельхайм (rkm 2414,7) — Сулина / Констанца / Измаил (0 км) · 10 стран · Все службы судна</div>
+        </div>
+        <div class="global-search-wrap">
+          <input
+            type="search"
+            id="global-search-input"
+            class="global-search-input"
+            placeholder="Быстрый поиск (Ctrl+K): порт, шлюз, мост, дизель, узел, термин, PDF..."
+            autocomplete="off"
+          />
+          <div id="global-search-results" class="search-dropdown" style="display:none;"></div>
+        </div>
+      </header>
+
+      <main class="main-scroll" id="main-scroll">
+        <!-- 1. ГЛАВНАЯ -->
+        <section class="view-section active" id="view-home">
+          <div class="hero-banner" id="home-hero-banner">
+            <div class="hero-content">
+              <div class="hero-kicker" id="home-hero-location">rkm 974 – 965 · Сербия / Румыния</div>
+              <h1 class="hero-h1">Работа на Дунае</h1>
+              <p class="hero-desc" id="home-hero-caption">
+                Универсальная рабочая станция, офлайн-библиотека официальных документов, учебники на русском языке и расчётный инструментарий для судоводителя, судового механика и матроса на любом судне Дуная.
+              </p>
+            </div>
+            <div class="hero-bar">
+              <div id="home-hero-credit">Пейзаж: Ущелье Казане и Железные Ворота · Встроенная коллекция «Работа на Дунае»</div>
+              <div class="hero-controls">
+                <button class="hero-ctrl-btn" id="btn-hero-prev">◀ Предыдущий вид</button>
+                <button class="hero-ctrl-btn" id="btn-hero-next">Следующий вид ▶</button>
+                <button class="hero-ctrl-btn" id="btn-hero-add-photos">📷 Мои фото Дуная</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-4" id="home-stats-grid"></div>
+
+          <div class="grid-3">
+            <div class="panel panel-click" data-goto-view="navigator">
+              <div class="panel-header">
+                <h3>🧭 Служба судоводителя</h3>
+                <span class="badge badge-accent">Мостик</span>
+              </div>
+              <p>Расчёт перехода и топлива по 281 точке Дуная, интерактивная карта с OpenSeaMap, 21 шлюз и 41 мост с пересчётом габарита от ВСУ/HSW, калькулятор проседания Squat/UKC, знаки ОППД, УКВ RAINWAT и границы CEERIS.</p>
+              <span class="badge badge-ok">Открыть раздел судоводителя →</span>
+            </div>
+
+            <div class="panel panel-click" data-goto-view="engineer">
+              <div class="panel-header">
+                <h3>⚙️ Машинная команда</h3>
+                <span class="badge badge-accent">Механик / ЭМХ</span>
+              </div>
+              <p>Параметры и регламенты ТО главных двигателей CAT, Deutz, Cummins, Volvo Penta, Mitsubishi, SKL 6NVD48, ВРК Schottel/Veth и редукторов ZF (включая Come-Home), калькулятор бункера и сбора SPE-CDNI, аварийная диагностика и журнал моточасов.</p>
+              <span class="badge badge-ok">Открыть раздел механика →</span>
+            </div>
+
+            <div class="panel panel-click" data-goto-view="deckhand">
+              <div class="panel-header">
+                <h3>🪢 Палубная команда</h3>
+                <span class="badge badge-accent">Матрос / Боцман</span>
+              </div>
+              <p>Иллюстрированный практикум 10 главных речных и морских узлов, схема швартовки на дунайском течении, работа с плавучими рымами в глубоких шлюзах, счалка барж в толкаемый караван, ручные сигналы и тревоги.</p>
+              <span class="badge badge-ok">Открыть практикум палубы →</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>📚 Офлайн-библиотека и русские учебники</h3>
+                <button class="btn btn-sm btn-primary" data-goto-view="library">Все 16 PDF и 7 учебников →</button>
+              </div>
+              <p>В программу уже встроены скачанные официальные издания Дунайской комиссии (ОППД 2023, Местные правила 2024, Радиосвязь, Уровни НСРУ/ВСУ, Габариты 2024, Охрана 2025, Отходы, Тарифы 2025), учебник Viadonau, Руководство по границам 2025 и документы CDNI, а также 7 курсов-переводов на русский язык и 5-язычный словарь (RU/DE/EN/RO/SR).</p>
+              <div class="btn-row" id="home-quick-docs"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>⚓ Активное судно для всех расчётов</h3>
+                <button class="btn btn-sm" id="btn-home-edit-vessel">Настроить / сменить пресет</button>
+              </div>
+              <div id="home-vessel-summary"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. СУДОВОДИТЕЛЮ -->
+        <section class="view-section" id="view-navigator">
+          <div class="subtabs" data-subtab-group="navigator">
+            <button class="subtab-btn active" data-subtab="nav-route">1. План перехода и Бункер</button>
+            <button class="subtab-btn" data-subtab="nav-map">2. Карта Дуная (2415 км)</button>
+            <button class="subtab-btn" data-subtab="nav-locks-bridges">3. Шлюзы (21) и Мосты (41)</button>
+            <button class="subtab-btn" data-subtab="nav-squat">4. Осадка, Squat и Конвертер</button>
+            <button class="subtab-btn" data-subtab="nav-signs-vhf">5. Огни, Знаки ОППД, УКВ и Чек-листы</button>
+          </div>
+
+          <!-- 2.1 Маршрут -->
+          <div class="subpane active" id="subpane-nav-route">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Калькулятор перехода (Passage Plan), габаритов и запаса топлива</h3>
+                <div class="btn-row">
+                  <button class="btn btn-sm" id="btn-route-swap">⇄ Обратный рейс</button>
+                  <button class="btn btn-sm btn-primary" id="btn-route-export-pdf">🖨 Сохранить План перехода в PDF</button>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="route-from">Пункт отправления (порт / rkm)</label>
+                  <select id="route-from"></select>
+                </div>
+                <div class="field">
+                  <label for="route-to">Пункт назначения (порт / rkm)</label>
+                  <select id="route-to"></select>
+                </div>
+                <div class="field">
+                  <label for="route-speed">Путевая скорость SOG, км/ч</label>
+                  <input type="number" id="route-speed" step="0.5" min="3" max="35" value="14" />
+                </div>
+                <div class="field">
+                  <label for="route-lock-min">Среднее время на 1 шлюз, мин</label>
+                  <input type="number" id="route-lock-min" step="5" min="15" max="180" value="45" />
+                </div>
+                <div class="field">
+                  <label for="route-water-offset">Поправка уровня ΔH к ВСУ (HSW), см</label>
+                  <input type="number" id="route-water-offset" step="10" min="-500" max="300" value="0" />
+                </div>
+              </div>
+              <div id="route-results"></div>
+            </div>
+          </div>
+
+          <!-- 2.2 Карта -->
+          <div class="subpane" id="subpane-nav-map">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Интерактивная навигационная карта Дуная (OpenStreetMap + OpenSeaMap)</h3>
+                <div class="btn-row">
+                  <label><input type="checkbox" id="map-layer-locks" checked /> Шлюзы</label>
+                  <label><input type="checkbox" id="map-layer-bridges" checked /> Мосты</label>
+                  <label><input type="checkbox" id="map-layer-ports" checked /> Главные порты</label>
+                  <label><input type="checkbox" id="map-layer-critical" checked /> Перекаты</label>
+                  <label><input type="checkbox" id="map-layer-seamark" checked /> Знаки OpenSeaMap</label>
+                </div>
+              </div>
+              <div id="danube-map" class="map-box"></div>
+            </div>
+          </div>
+
+          <!-- 2.3 Шлюзы и Мосты -->
+          <div class="subpane" id="subpane-nav-locks-bridges">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Контроль габаритов всех 41 мостов и 21 шлюза Дуная и каналов под ваше судно</h3>
+                <div class="form-row" style="margin-bottom:0; min-width:340px;">
+                  <div class="field">
+                    <label for="lb-water-offset">Уровень воды относительно HSW (ВСУ), см (напр. -120 ниже ВСУ)</label>
+                    <input type="number" id="lb-water-offset" step="10" value="0" />
+                  </div>
+                  <div class="field">
+                    <label for="lb-filter">Фильтр объектов</label>
+                    <select id="lb-filter">
+                      <option value="all">Показать все шлюзы и мосты</option>
+                      <option value="issues">Только негабарит / малый запас для судна</option>
+                      <option value="DE">Германия (DE)</option>
+                      <option value="AT">Австрия (AT)</option>
+                      <option value="SK">Словакия (SK)</option>
+                      <option value="HU">Венгрия (HU)</option>
+                      <option value="RS">Сербия (RS)</option>
+                      <option value="BG">Болгария (BG)</option>
+                      <option value="RO">Румыния + Каналы (RO)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div id="lb-summary" style="margin-bottom:12px;"></div>
+              <h4>Шлюзы Дуная и судоходных каналов (проверка L × B × порог × мост шлюза)</h4>
+              <div class="table-wrap" style="margin-bottom:18px;">
+                <table class="data-table" id="locks-table"></table>
+              </div>
+              <h4>Лимитирующие и основные мосты Дуная (пересчёт надводного габарита)</h4>
+              <div class="table-wrap">
+                <table class="data-table" id="bridges-table"></table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2.4 Squat / UKC и Конвертер -->
+          <div class="subpane" id="subpane-nav-squat">
+            <div class="grid-2">
+              <div class="panel">
+                <h3>Калькулятор проседания на мелководье (Squat по Баррассу) и UKC</h3>
+                <p>На перекатах Дуная динамическое проседание растёт пропорционально квадрату скорости судна относительно воды ($V_w^2$).</p>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="sq-draft">Статическая осадка T, м</label>
+                    <input type="number" id="sq-draft" step="0.05" value="2.50" />
+                  </div>
+                  <div class="field">
+                    <label for="sq-depth">Глубина на перекате h, м</label>
+                    <input type="number" id="sq-depth" step="0.05" value="3.10" />
+                  </div>
+                  <div class="field">
+                    <label for="sq-speed">Скорость отн. воды Vw, км/ч</label>
+                    <input type="number" id="sq-speed" step="0.5" value="12.0" />
+                  </div>
+                  <div class="field">
+                    <label for="sq-cb">Коэфф. общей полноты Cb</label>
+                    <input type="number" id="sq-cb" step="0.02" value="0.82" />
+                  </div>
+                  <div class="field">
+                    <label for="sq-channel">Тип русла</label>
+                    <select id="sq-channel">
+                      <option value="open">Широкое русло реки</option>
+                      <option value="narrow">Узкий прорез / подходной канал шлюза</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="squat-result"></div>
+              </div>
+
+              <div class="panel">
+                <h3>Штурманский конвертер Дуная (Скорость · Сулинские мили · Топливо)</h3>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="conv-kmh">Скорость, км/ч</label>
+                    <input type="number" id="conv-kmh" step="0.5" value="14.0" />
+                  </div>
+                  <div class="field">
+                    <label for="conv-mm">Отметка Сулинского канала, Mm (морские мили от Сулины)</label>
+                    <input type="number" id="conv-mm" step="1" value="80" />
+                  </div>
+                  <div class="field">
+                    <label for="conv-liters">Объём ДТ, литры</label>
+                    <input type="number" id="conv-liters" step="100" value="10000" />
+                  </div>
+                </div>
+                <div id="converter-result"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2.5 Знаки, Огни, УКВ, Границы и Чек-листы -->
+          <div class="subpane" id="subpane-nav-signs-vhf">
+            <div class="panel">
+              <h3>Знаки судоходной обстановки и сигнализация ОППД 2023 / ЕПСВВП (CEVNI)</h3>
+              <div class="grid-3" id="signs-visual-grid"></div>
+              <h4>Ночные огни и дневные знаки судов на Дунае (включая ВОПОГ / ADN)</h4>
+              <div class="table-wrap">
+                <table class="data-table" id="vessel-lights-table"></table>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel">
+                <h3>УКВ-каналы RAINWAT, узкости с односторонним движением и звуковые сигналы</h3>
+                <div id="vhf-and-sectors-box"></div>
+              </div>
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>Чек-листы вахтенного помощника / капитана</h3>
+                  <button class="btn btn-sm" id="btn-reset-bridge-checks">Сбросить отметки</button>
+                </div>
+                <div id="bridge-checklists-box"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3>Пограничные и таможенные КПП Дуная (10 стран · Шенген и внешние границы)</h3>
+              <div class="table-wrap">
+                <table class="data-table" id="borders-table"></table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. МЕХАНИКУ -->
+        <section class="view-section" id="view-engineer">
+          <div class="subtabs" data-subtab-group="engineer">
+            <button class="subtab-btn active" data-subtab="eng-engines">1. Двигатели, ДГ, ВРК и Редукторы (12)</button>
+            <button class="subtab-btn" data-subtab="eng-bunker">2. Калькулятор Бункеровки и SPE-CDNI</button>
+            <button class="subtab-btn" data-subtab="eng-diag">3. Аварийная диагностика МО</button>
+            <button class="subtab-btn" data-subtab="eng-logbook">4. Журнал моточасов, ТО и Сдача вахты</button>
+          </div>
+
+          <div class="subpane active" id="subpane-eng-engines">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Технические инструкции и рабочие параметры двигателей, ВРК и редукторов на Дунае</h3>
+                <input type="search" id="engine-filter-input" placeholder="Фильтр: Caterpillar, Deutz, Cummins, Volvo, SKL, Schottel, ZF..." style="padding:7px 11px; width:310px; border-radius:6px; border:1px solid var(--line-strong);" />
+              </div>
+              <div id="engines-cards-list"></div>
+            </div>
+          </div>
+
+          <div class="subpane" id="subpane-eng-bunker">
+            <div class="grid-2">
+              <div class="panel">
+                <h3>Калькулятор приёма бункера ДТ (EN 590 / MGO) с температурной коррекцией ASTM и сбором SPE-CDNI</h3>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="bk-vol">Объём по счётчику при факт. t°, литры</label>
+                    <input type="number" id="bk-vol" step="100" value="15000" />
+                  </div>
+                  <div class="field">
+                    <label for="bk-rho15">Паспортная плотность при +15 °C, кг/л</label>
+                    <input type="number" id="bk-rho15" step="0.001" value="0.835" />
+                  </div>
+                  <div class="field">
+                    <label for="bk-temp">Фактическая температура топлива, °C</label>
+                    <input type="number" id="bk-temp" step="0.5" value="27.0" />
+                  </div>
+                  <div class="field">
+                    <label for="bk-billed-tons">Заявлено бункеровщиком, тонн (для сверки)</label>
+                    <input type="number" id="bk-billed-tons" step="0.01" value="12.53" />
+                  </div>
+                </div>
+                <div id="bunker-calc-result"></div>
+              </div>
+
+              <div class="panel">
+                <h3>Калькулятор удельного расхода (SFOC) и автономности судовой электростанции / ГД</h3>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="sfoc-kw">Текущая нагрузка двигателя / ДГ, кВт</label>
+                    <input type="number" id="sfoc-kw" step="10" value="650" />
+                  </div>
+                  <div class="field">
+                    <label for="sfoc-g">Удельный расход g, г/(кВт·ч)</label>
+                    <input type="number" id="sfoc-g" step="2" value="205" />
+                  </div>
+                  <div class="field">
+                    <label for="sfoc-stock">Запас топлива в танках, литры</label>
+                    <input type="number" id="sfoc-stock" step="500" value="18000" />
+                  </div>
+                </div>
+                <div id="sfoc-calc-result"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subpane" id="subpane-eng-diag">
+            <div class="panel">
+              <h3>Матрица аварийной диагностики и действий вахтенного механика на реке</h3>
+              <div id="troubleshooting-list"></div>
+            </div>
+          </div>
+
+          <div class="subpane" id="subpane-eng-logbook">
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>Учёт моточасов агрегатов и контроль следующего ТО</h3>
+                  <button class="btn btn-sm btn-primary" id="btn-export-engine-handover">🖨 Акт сдачи МО в PDF</button>
+                </div>
+                <div id="engine-hours-tracker"></div>
+              </div>
+              <div class="panel">
+                <h3>Регламенты планово-предупредительного ремонта (ППР / ТО)</h3>
+                <div id="maintenance-schedules-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. МАТРОСУ И БОЦМАНУ -->
+        <section class="view-section" id="view-deckhand">
+          <div class="subtabs" data-subtab-group="deckhand">
+            <button class="subtab-btn active" data-subtab="deck-knots">1. Практикум узлов (10 SVG-схем)</button>
+            <button class="subtab-btn" data-subtab="deck-mooring">2. Швартовка на течении и Счалка барж</button>
+            <button class="subtab-btn" data-subtab="deck-safety">3. Шлюзование, Сигналы руками и Тревоги</button>
+          </div>
+
+          <div class="subpane active" id="subpane-deck-knots">
+            <div class="panel">
+              <h3>10 обязательных морских и речных узлов матроса на Дунае</h3>
+              <p>Синим цветом показан коренной конец / уложенные витки, оранжевым со стрелкой — направление движения ходового конца.</p>
+              <div class="grid-2" id="knots-grid"></div>
+            </div>
+          </div>
+
+          <div class="subpane" id="subpane-deck-mooring">
+            <div class="panel">
+              <h3>Схема швартовных концов судна на дунайском течении (RU / DE / EN)</h3>
+              <div class="diagram-wide" id="mooring-svg-container"></div>
+            </div>
+            <div class="panel">
+              <h3>Схема счалки барж в толкаемый караван (Schubverband · Вожжевые, крестовые и бортовые тросы)</h3>
+              <div class="diagram-wide" id="barge-svg-container"></div>
+            </div>
+          </div>
+
+          <div class="subpane" id="subpane-deck-safety">
+            <div id="seamanship-guides-list"></div>
+          </div>
+        </section>
+
+        <!-- 5. ПОРТЫ, СТОЯНКИ И ПРЕДПРИЯТИЯ -->
+        <section class="view-section" id="view-ports">
+          <div class="subtabs" data-subtab-group="ports">
+            <button class="subtab-btn active" data-subtab="ports-major">1. Главные порты и сервисы (40 хабов)</button>
+            <button class="subtab-btn" data-subtab="ports-atlas">2. Все 281 стоянка, понтоны и перекаты Атласа</button>
+            <button class="subtab-btn" data-subtab="ports-enterprises">3. Верфи, Пароходства, Круизы и Сервисы</button>
+          </div>
+
+          <div class="subpane active" id="subpane-ports-major">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Порты Дуная: осадки, УКВ, бункеровка, вода, сдача Bilge (CDNI), зимние затоны и КПП</h3>
+                <div class="btn-row">
+                  <select id="ports-country-filter" style="padding:7px 10px; border-radius:6px; border:1px solid var(--line-strong);">
+                    <option value="ALL">Все 10 стран Дуная</option>
+                    <option value="DE">Германия (DE)</option>
+                    <option value="AT">Австрия (AT)</option>
+                    <option value="SK">Словакия (SK)</option>
+                    <option value="HU">Венгрия (HU)</option>
+                    <option value="HR">Хорватия (HR)</option>
+                    <option value="RS">Сербия (RS)</option>
+                    <option value="BG">Болгария (BG)</option>
+                    <option value="RO">Румыния + Каналы (RO)</option>
+                    <option value="MD">Молдова (MD)</option>
+                    <option value="UA">Украина (UA)</option>
+                  </select>
+                  <select id="ports-service-filter" style="padding:7px 10px; border-radius:6px; border:1px solid var(--line-strong);">
+                    <option value="ALL">Любые услуги порта</option>
+                    <option value="bunker">⛽ Есть бункеровка ДТ</option>
+                    <option value="bilge">♻️ Сдача Bilge / CDNI</option>
+                    <option value="winter">❄️ Зимнее убежище / затон</option>
+                    <option value="border">🛂 Пограничный КПП</option>
+                    <option value="power">🔌 Береговое питание</option>
+                  </select>
+                  <input type="search" id="ports-search-input" placeholder="Поиск порта или rkm..." style="padding:7px 10px; border-radius:6px; border:1px solid var(--line-strong);" />
+                </div>
+              </div>
+              <div id="major-ports-list"></div>
+            </div>
+          </div>
+
+          <div class="subpane" id="subpane-ports-atlas">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Полный километровый Атлас стоянок, пассажирских понтонов и критических перекатов</h3>
+                <div class="btn-row">
+                  <select id="atlas-kind-filter" style="padding:7px 10px; border-radius:6px; border:1px solid var(--line-strong);">
+                    <option value="places">Все пункты Атласа (281)</option>
+                    <option value="pontoons">Пассажирские понтоны (65)</option>
+                    <option value="critical">Критические перекаты (16)</option>
+                    <option value="contacts">Контакты шлюзов и служб (78)</option>
+                  </select>
+                  <input type="search" id="atlas-search-input" placeholder="Поиск по городу, rkm, оператору..." style="padding:7px 10px; width:260px; border-radius:6px; border:1px solid var(--line-strong);" />
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="atlas-universal-table"></table>
+              </div>
+            </div>
+          </div>
+
+          <div class="subpane" id="subpane-ports-enterprises">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Предприятия, работающие на Дунае: Судоремонтные верфи, Грузовые и Круизные компании, Сервисы</h3>
+                <select id="ent-type-filter" style="padding:7px 10px; border-radius:6px; border:1px solid var(--line-strong);">
+                  <option value="ALL">Все категории предприятий</option>
+                  <option value="Верфь / Судоремонт">🛠 Судоремонтные заводы и верфи</option>
+                  <option value="Грузовое пароходство">🚢 Грузовые пароходства Дуная</option>
+                  <option value="Круизный оператор / Менеджмент">🛳 Круизные операторы и менеджмент</option>
+                  <option value="Сервис двигателей и ВРК">⚙️ Сервисы двигателей и ВРК</option>
+                  <option value="Судовая электроника и ECDIS">📡 Радары и Inland ECDIS</option>
+                </select>
+              </div>
+              <div class="grid-2" id="enterprises-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. БИБЛИОТЕКА ДОКУМЕНТОВ, УЧЕБНИКИ И СЛОВАРЬ -->
+        <section class="view-section" id="view-library">
+          <div class="subtabs" data-subtab-group="library">
+            <button class="subtab-btn active" data-subtab="lib-pdfs">1. Официальные документы PDF (16 офлайн + свои)</button>
+            <button class="subtab-btn" data-subtab="lib-textbooks">2. Учебники на русском языке (7 курсов)</button>
+            <button class="subtab-btn" data-subtab="lib-exam">3. Экзамен-тренажёр экипажа</button>
+            <button class="subtab-btn" data-subtab="lib-dict">4. 5-язычный судовой словарь (RU/DE/EN/RO/SR)</button>
+          </div>
+
+          <div class="subpane active" id="subpane-lib-pdfs">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Офлайн-библиотека официальных документов Дуная (скачаны и встроены в программу)</h3>
+                  <p style="margin:0; font-size:12.5px; color:var(--ink-muted);">Все 16 документов открываются без интернета во встроенном PDF-ридере или в вашей системной программе.</p>
+                </div>
+                <div class="btn-row">
+                  <select id="pdf-role-filter" style="padding:7px 10px; border-radius:6px; border:1px solid var(--line-strong);">
+                    <option value="ALL">Для всех служб судна</option>
+                    <option value="Судоводитель">Судоводителю</option>
+                    <option value="Механик">Механику</option>
+                    <option value="Матрос">Матросу / Боцману</option>
+                  </select>
+                  <button class="btn btn-primary btn-sm" id="btn-import-personal-doc">+ Добавить свой PDF / мануал</button>
+                </div>
+              </div>
+              <div id="personal-docs-section" style="margin-bottom:14px;"></div>
+              <div class="grid-2" id="official-pdfs-grid"></div>
+            </div>
+          </div>
+
+          <div class="subpane" id="subpane-lib-textbooks">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Учебники и переводы европейских руководств на русский язык</h3>
+                <select id="textbook-role-filter" style="padding:7px 10px; border-radius:6px; border:1px solid var(--line-strong);">
+                  <option value="ALL">Все 7 учебных курсов</option>
+                  <option value="Судоводитель">Курсы судоводителя</option>
+                  <option value="Механик">Курсы судового механика</option>
+                  <option value="Матрос">Курс матроса ВВП</option>
+                </select>
+              </div>
+              <div id="textbooks-container"></div>
+            </div>
+          </div>
+
+          <div class="subpane" id="subpane-lib-exam">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Интерактивный тренажёр самопроверки знаний (ОППД · Машинное отделение · Палубное дело)</h3>
+                <div class="btn-row">
+                  <select id="exam-role-filter" style="padding:7px 10px; border-radius:6px; border:1px solid var(--line-strong);">
+                    <option value="ALL">Все вопросы (12)</option>
+                    <option value="Судоводитель">Судоводитель</option>
+                    <option value="Механик">Механик</option>
+                    <option value="Матрос">Матрос</option>
+                  </select>
+                  <button class="btn btn-sm" id="btn-reset-exam">Начать заново</button>
+                </div>
+              </div>
+              <div id="exam-score-bar" style="margin-bottom:14px;"></div>
+              <div id="exam-questions-list"></div>
+            </div>
+          </div>
+
+          <div class="subpane" id="subpane-lib-dict">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Рабочий 5-язычный словарь речника Дуная (Русский · Deutsch · English · Română · Srpski)</h3>
+                <div class="btn-row">
+                  <select id="dict-cat-filter" style="padding:7px 10px; border-radius:6px; border:1px solid var(--line-strong);">
+                    <option value="ALL">Все разделы</option>
+                    <option value="Швартовка и палуба">Швартовка и палуба</option>
+                    <option value="Мостик и шлюз">Мостик и шлюз</option>
+                    <option value="Машинное отделение">Машинное отделение</option>
+                    <option value="Граница и аварии">Граница и аварии</option>
+                  </select>
+                  <input type="search" id="dict-search-input" placeholder="Поиск слова на любом из 5 языков..." style="padding:7px 10px; width:270px; border-radius:6px; border:1px solid var(--line-strong);" />
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="dictionary-table"></table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. ИНФО-КАНАЛЫ И КАРЬЕРА -->
+        <section class="view-section" id="view-channels">
+          <div class="subtabs" data-subtab-group="channels">
+            <button class="subtab-btn active" data-subtab="ch-portals">1. Информационные каналы и порталы (10 стран)</button>
+            <button class="subtab-btn" data-subtab="ch-career">2. Карьера на Дунае (ES-QIN и Schifferdienstbuch)</button>
+            <button class="subtab-btn" data-subtab="ch-certs">3. Мои документы, сертификаты и плавценз</button>
+          </div>
+
+          <div class="subpane active" id="subpane-ch-portals">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Все официальные порталы FIS/RIS, уровни воды, извещения NtS, карты IENC и службы Дуная</h3>
+                <input type="search" id="channels-search-input" placeholder="Поиск: Hydroinfo, DoRIS, AFDJ, ELWIS, Plovput, CEERIS..." style="padding:7px 11px; width:330px; border-radius:6px; border:1px solid var(--line-strong);" />
+              </div>
+              <div id="info-channels-container"></div>
+            </div>
+          </div>
+
+          <div class="subpane" id="subpane-ch-career">
+            <div class="panel">
+              <h3>Лестница должностей и дипломирование экипажей на Дунае (Стандарт ЕС ES-QIN / Директива 2017/2397)</h3>
+              <div class="table-wrap" style="margin-bottom:16px;">
+                <table class="data-table" id="career-ranks-table"></table>
+              </div>
+              <h4>Практические советы по оформлению Schifferdienstbuch, спецдопускам и контрактам</h4>
+              <div id="career-tips-box"></div>
+            </div>
+          </div>
+
+          <div class="subpane" id="subpane-ch-certs">
+            <div class="panel">
+              <h3>Персональный трекер дипломов, медкомиссии, виз/паспортов и дней плавценза</h3>
+              <p>Данные хранятся локально на вашем компьютере (в папке <code>user-data/</code> в переносном режиме) и предупреждают за 90 дней до истечения срока документа.</p>
+              <div class="form-row">
+                <div class="field">
+                  <label for="cert-title">Название документа</label>
+                  <input type="text" id="cert-title" placeholder="Напр. Schifferdienstbuch / Медкомиссия / Загранпаспорт / ADN" />
+                </div>
+                <div class="field">
+                  <label for="cert-number">Номер / кем выдан</label>
+                  <input type="text" id="cert-number" placeholder="Напр. SK-2025-0412 · Братислава" />
+                </div>
+                <div class="field">
+                  <label for="cert-expiry">Действителен до</label>
+                  <input type="date" id="cert-expiry" />
+                </div>
+                <div class="field" style="justify-content:flex-end;">
+                  <button class="btn btn-primary" id="btn-add-cert">+ Добавить документ</button>
+                </div>
+              </div>
+              <div id="certs-list-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. ПЕЙЗАЖИ ДУНАЯ И О ПРОГРАММЕ -->
+        <section class="view-section" id="view-gallery">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>📷 Фотогалерея Дуная и личная коллекция снимков</h3>
+                <p style="margin:0; font-size:13px; color:var(--ink-secondary);">
+                  Вы можете добавить сюда любые свои фотографии Дуная одним нажатием (или скопировав снимки в папку <code>photos/danube/</code> рядом с программой) — они появятся в галерее и на главной панораме.
+                </p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btn-import-user-photos">📷 Добавить свои фото Дуная</button>
+                <button class="btn" id="btn-open-photos-dir">📂 Открыть папку photos/danube</button>
+                <input type="file" id="browser-photo-fallback" accept="image/*" multiple style="display:none;" />
+              </div>
+            </div>
+            <div id="user-photos-section" style="margin-bottom:20px;"></div>
+            <h4>Панорамы ключевых участков Дуная (от Пассау и Вахау до Казане и Дельты)</h4>
+            <div class="photo-grid" id="builtin-photos-grid"></div>
+          </div>
+
+          <div class="panel">
+            <h3>О программе «Работа на Дунае»</h3>
+            <div class="grid-2">
+              <div>
+                <p><strong>«Работа на Дунае» (версия 1.0.0 для Windows — Установочная и Переносная / Portable)</strong> создана как единая автономная база знаний, учебная библиотека и рабочий инструментарий для всех членов экипажа речных и река-море судов, работающих на Дунае.</p>
+                <ul>
+                  <li><strong>Разработчики:</strong> <strong>Константин &amp; Antigravity</strong></li>
+                  <li><strong>Офлайн-автономность:</strong> все 16 официальных документов, 7 русских учебников, 5-язычный словарь, схемы узлов и калькуляторы работают на борту без подключения к интернету.</li>
+                </ul>
+              </div>
+              <div>
+                <p><strong>Два режима работы в Windows:</strong></p>
+                <ul>
+                  <li><strong>Portable (без установки):</strong> папку программы можно скопировать на любую флешку или судовой ноутбук без прав администратора и запускать <code>RabotaNaDunae.exe</code>; все настройки, журналы механика, свои PDF и фотографии сохраняются прямо внутри папки.</li>
+                  <li><strong>Установочный (Setup.exe):</strong> классическая установка в Windows с ярлыками на Рабочем столе и в меню «Пуск» и корректным деинсталлятором.</li>
+                </ul>
+                <div class="btn-row" style="margin-top:10px;">
+                  <button class="btn btn-primary btn-sm" data-ext-url="https://github.com/konstantinsynykov-eng/rabota-na-dunae/releases/latest">⬇ Скачать версию для Windows (Setup.exe и Portable.zip)</button>
+                  <button class="btn btn-sm" data-ext-url="https://github.com/konstantinsynykov-eng/rabota-na-dunae">🌐 Репозиторий на GitHub</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Модальное окно настройки судна -->
+  <div class="modal-backdrop" id="vessel-modal">
+    <div class="modal-dialog">
+      <div class="panel-header">
+        <h3>⚓ Паспорт и габариты вашего судна / состава</h3>
+        <button class="btn btn-sm" id="btn-close-vessel-modal">✕ Закрыть</button>
+      </div>
+      <p style="font-size:13px; color:var(--ink-secondary);">Выберите типовой класс дунайского судна для быстрого заполнения или введите точные размеры своего теплохода/каравана. Все шлюзы, мосты, осадка и расход топлива пересчитываются автоматически.</p>
+      <div class="form-row">
+        <div class="field">
+          <label for="vm-preset">Быстрый пресет класса судна на Дунае</label>
+          <select id="vm-preset"></select>
+        </div>
+        <div class="field">
+          <label for="vm-name">Название судна / состава</label>
+          <input type="text" id="vm-name" value="Сухогруз 110 × 11,40 м" />
+        </div>
+        <div class="field">
+          <label for="vm-eni">Номер ENI / IMO / Позывной</label>
+          <input type="text" id="vm-eni" placeholder="Напр. ENI 04801234" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="vm-length">Длина макс. L, м</label>
+          <input type="number" id="vm-length" step="0.1" value="110.0" />
+        </div>
+        <div class="field">
+          <label for="vm-beam">Ширина макс. B, м</label>
+          <input type="number" id="vm-beam" step="0.05" value="11.40" />
+        </div>
+        <div class="field">
+          <label for="vm-draft">Текущая осадка T, м</label>
+          <input type="number" id="vm-draft" step="0.05" value="2.50" />
+        </div>
+        <div class="field">
+          <label for="vm-airdraft">Надводный габарит H (рубка/мачта), м</label>
+          <input type="number" id="vm-airdraft" step="0.05" value="6.20" />
+        </div>
+        <div class="field">
+          <label for="vm-airmargin">Запас безопасности под мостом, м</label>
+          <input type="number" id="vm-airmargin" step="0.05" value="0.30" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="vm-speed-down">Скорость ВНИЗ по течению, км/ч</label>
+          <input type="number" id="vm-speed-down" step="0.5" value="16.5" />
+        </div>
+        <div class="field">
+          <label for="vm-speed-up">Скорость ВВЕРХ против течения, км/ч</label>
+          <input type="number" id="vm-speed-up" step="0.5" value="10.0" />
+        </div>
+        <div class="field">
+          <label for="vm-fuel-down">Расход ДТ ВНИЗ, л/ч</label>
+          <input type="number" id="vm-fuel-down" step="5" value="125" />
+        </div>
+        <div class="field">
+          <label for="vm-fuel-up">Расход ДТ ВВЕРХ, л/ч</label>
+          <input type="number" id="vm-fuel-up" step="5" value="210" />
+        </div>
+        <div class="field">
+          <label for="vm-fuel-stock">Запас ДТ на борту, л</label>
+          <input type="number" id="vm-fuel-stock" step="500" value="22000" />
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top:10px;">
+        <button class="btn btn-primary" id="btn-save-vessel">Сохранить параметры судна</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Скрипты и базы данных -->
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="data/atlas.js"></script>
+  <script src="data/bridges.js"></script>
+  <script src="data/landings.js"></script>
+  <script src="data/pontoons.js"></script>
+  <script src="data/critical.js"></script>
+  <script src="data/contacts.js"></script>
+  <script src="data/skipper.js"></script>
+  <script src="data/ports-channels-docs.js"></script>
+  <script src="data/engineer-enterprises.js"></script>
+  <script src="data/deckhand-textbooks-dict.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

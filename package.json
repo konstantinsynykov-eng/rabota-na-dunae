@@ -1,0 +1,13 @@
+{
+  "name": "rabota-na-dunae",
+  "productName": "Работа на Дунае",
+  "version": "1.0.0",
+  "description": "Работа на Дунае — универсальная настольная система, библиотека документов, учебники и инструментарий для судоводителя, механика и матроса на реке Дунай.",
+  "author": "Константин & Antigravity",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "package:win": "bash scripts/build_windows.sh"
+  }
+}
